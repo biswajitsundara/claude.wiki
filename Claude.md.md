@@ -157,8 +157,86 @@ graph TD
   B --> C[PostgreSQL]
   B --> D[Redis Cache]
 ```
+## 12.  Progressive Disclosure with agent_docs/
+* Instead of stuffing everything into CLAUDE.md, keep task-specific instructions in separate markdown files with self-descriptive names. 
+* Then in CLAUDE.md, include a list of these files with a brief description and instruct Claude to decide which are relevant and read them before starting work.
+```console
+agent_docs/
+  building_the_project.md
+  running_tests.md
+  code_conventions.md
+  database_schema.md
+  service_architecture.md
+```
+```md
+# CLAUDE.md
+## Available Reference Docs
+Before starting any task, check if any of these are relevant:
+- `agent_docs/building_the_project.md` → how to build and run locally
+- `agent_docs/running_tests.md` → test commands and conventions
+- `agent_docs/database_schema.md` → DB tables and relationships
+- `agent_docs/code_conventions.md` → style and patterns we follow
+```
 
-## 12. Summary
+## 13. Build a Gotchas Section
+* Build a Gotchas section in CLAUDE.md — highest-signal content, add Claude's failure points over time. [GitHub](https://github.com/shanraisshan/claude-code-best-practice)
+* Every time Claude makes a mistake, add it here so it never repeats:Build a Gotchas Section
+```md
+## ⚠️ Gotchas (learned the hard way)
+- Never use `slug` in Nuxt Content queries — use `stem` instead
+- The auth middleware runs BEFORE rate limiting — don't reorder it
+- `userId` in the DB is a UUID string, not an integer — don't cast it
+- Running `npm test` without `--forceExit` hangs the CI pipeline
+```
+* This section compounds in value the longer your team uses Claude.
+
+## 14. Embed Dynamic Shell Commands with !
+* Embed !command in CLAUDE.md to inject dynamic shell output into the prompt 
+* Claude runs it on invocation and the model only sees the result.
+```md
+## Current Git Branch
+!`git branch --show-current`
+
+## Recent Changes
+!`git log --oneline -5`
+
+## Running Services
+!`docker ps --format "table {{.Names}}\t{{.Status}}"`
+```
+* Claude sees live output, not static text — useful for environment-aware context.
+
+
+## 15. Treat CLAUDE.md Like Code — Test It
+* Treat CLAUDE.md like code: review it when things go wrong, prune it regularly, and test changes by observing whether Claude's behavior actually shifts.
+* You can tune instructions by adding emphasis like "IMPORTANT" or "YOU MUST" to improve adherence. 
+* A simple testing loop:
+   1. Make a change to CLAUDE.md
+   2. Start a fresh session
+   3. Check if Claude behaves differently
+   4. If not — the rule is either buried or ambiguous, rewrite it
+
+## 16. CLAUDE.md vs Skills — Know When to Use Which
+* CLAUDE.md is loaded every session — only include things that apply broadly. 
+* For domain knowledge or workflows that are only relevant sometimes, use Skills instead. 
+* Claude loads them on demand without bloating every conversation. 
+
+| Belongs in `CLAUDE.md` | Belongs in a `Skill` |
+|------------------------|----------------------|
+| Rules true for every task | Deployment procedure |
+| Project structure | Security review checklist |
+| Git conventions | API integration steps |
+| Build/test commands | One-off domain knowledge |
+
+## 17. Quick Mental Model
+
+Think of CLAUDE.md in three layers:
+```md
+CLAUDE.md          → always loaded, keep minimal
+  @agent_docs/     → loaded on demand by Claude
+    Skills/        → loaded only when explicitly triggered
+```
+
+## 18. Summary
 * Keep it under 200-500 lines — too long and it bloats Claude's context every session
 * Put stable context here (architecture, rules), not session-specific tasks
 * Team standards belong in `./CLAUDE.md` (committed to git); personal quirks go in `~/.claude/CLAUDE.md`
