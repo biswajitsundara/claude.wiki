@@ -28,7 +28,64 @@
 ```
 
 ## 2. Installing MCP server
---
+* To install the MCP servers use the below command
+```md
+claude mcp add <name> --scope <scope> -- <command>
+```
+#### Scope
+* `--scope user` -> stored in ~/.claude.json -> accessible to You, across all projects
+* `--scope project` -> .mcp.json in project root -> Everyone in the project
+* `(no flag)` -> ~/.claude.json (local) -> You, current project only
+
+#### Transport Types
+* stdio — runs locally via a command
+```md
+claude mcp add context7 --scope project -- npx -y @upstash/context7-mcp
+```
+* HTTP — connects to a remote server
+```md
+claude mcp add context7 --scope project --transport http https://mcp.context7.com/mcp
+```
+* With JSON config
+```md
+claude mcp add-json context7 '{"command":"npx","args":["-y","@upstash/context7-mcp"]}'
+```
+* Manual config `.mcp.json`
+```md
+{
+  "mcpServers": {
+    "context7": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp"]
+    },
+    "supabase": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@supabase/mcp-server-supabase"],
+      "env": {
+        "SUPABASE_URL": "your-url",
+        "SUPABASE_KEY": "your-key"
+      }
+    }
+  }
+}
+```
+#### Managing servers
+```md
+claude mcp list                        # list all servers
+claude mcp get <name>                  # details of a server
+claude mcp remove <name>               # remove (default scope)
+claude mcp remove <name> --scope user  # remove from specific scope
+```
+
+#### Important notes
+
+* Always run the command from inside your project root
+* The `--` separator is required before the command for stdio servers
+* `-y` flag in npx auto-confirms install without prompting
+* After adding a server, restart Claude Code or run `/mcp` to verify connection
+* For project scope, `.mcp.json` is auto-created if it doesn't exist
 
 ## 3. Context7 MCP Server
 * LLMs rely on outdated training data. When you're using newer versions of libraries or frameworks, they often hallucinate.
@@ -88,4 +145,27 @@ claude mcp list
 
 
 ## 4. Playwright MCP server
-* Install the mcp server `claude mcp add playwright --scope project -- npx @playwright/mcp@latest`
+* Playwright MCP server allows claude to launch URL, take screen shots
+* Install the mcp server 
+```md
+claude mcp add playwright --scope project -- npx @playwright/mcp@latest
+```
+* It will update in the `.mcp.json` file
+```md
+{
+  "mcpServers": {
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest"
+      ],
+      "env": {}
+    }
+  }
+}
+```
+* Add the below prompt
+```md
+open a browser and navigate to wikipedia.com and give me a summary of the site
+```
