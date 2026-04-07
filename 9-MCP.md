@@ -27,10 +27,10 @@
                     └────────────────────┘
 ```
 
-## Installing MCP server
+## 2. Installing MCP server
 --
 
-## Context7 MCP Server
+## 3. Context7 MCP Server
 * LLMs rely on outdated training data. When you're using newer versions of libraries or frameworks, they often hallucinate.
 * Context7 solves this — it's an MCP server that dynamically injects up-to-date, version-specific documentation into your prompts. 
 * Whenever you write a prompt that includes `"use context7"`, the server fetches current official documentation and code examples and integrates them directly into the context window for your AI assistant
@@ -85,3 +85,7 @@ claude mcp list
 * Press enter to get inside and try to reconnect
 * Sometimes after installing the mcp server if we do `/mcp` we won't see the server in the list
 * We will have to debug and fix the issue in that case.
+
+
+## 4. Playwright MCP server
+* Install the mcp server `claude mcp add playwright npx @playwright/mcp@latest`
