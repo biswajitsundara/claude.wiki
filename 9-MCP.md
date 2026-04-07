@@ -12,7 +12,7 @@
 * MCP servers bridge that gap by giving Claude Code the ability to connect and communicate with those external sources
 * It is designed so that AI models can interact with external sources by connecting to MCP servers, which provide them with additional tools and context
 
-#### I. Example
+#### Example
 * When we install the Supabase MCP server, Claude gets access to tools like list_tables, execute_sql, and more
 * So when we give a prompt like `"read the blogs table in Supabase and build the app around it"`, Claude looks for a tool it can use — and finds one in the Supabase MCP server
 * That tool is simply a function defined in the server that knows how to reach out to Supabase and fetch the data
@@ -27,5 +27,20 @@
                     └────────────────────┘
 ```
 
+## Installing MCP server
+
+## Context7 MCP Server
+* LLMs rely on outdated training data. When you're using newer versions of libraries or frameworks, they often hallucinate.
+* Context7 solves this — it's an MCP server that dynamically injects up-to-date, version-specific documentation into your prompts. 
+* Whenever you write a prompt that includes `"use context7"`, the server fetches current official documentation and code examples and integrates them directly into the context window for your AI assistant
+* In short — instead of Claude guessing from stale training data, it gets the actual, current docs for whatever library you're using.
+* official page - https://context7.com/
+* installation guide https://context7.com/docs/resources/all-clients#claude-code
+```md
+claude mcp add context7 --scope project -- npx -y @upstash/context7-mcp
+// --scope project -> For project level scope, so we can see the MCP configuration in the project directory, prefer this
+// --scope global -> It will add globally to claude code, any project on your computer
+// --scope local -> default scope
+```
 
 
