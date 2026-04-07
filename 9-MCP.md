@@ -28,6 +28,7 @@
 ```
 
 ## Installing MCP server
+--
 
 ## Context7 MCP Server
 * LLMs rely on outdated training data. When you're using newer versions of libraries or frameworks, they often hallucinate.
@@ -36,11 +37,51 @@
 * In short — instead of Claude guessing from stale training data, it gets the actual, current docs for whatever library you're using.
 * official page - https://context7.com/
 * installation guide https://context7.com/docs/resources/all-clients#claude-code
+
+#### I. Installation
+* `--scope project` -> For project level scope, so we can see the MCP configuration in the project directory, prefer this
+* `--scope global` -> It will add globally to claude code, any project on your computer
+* `--scope local` -> default scope
 ```md
 claude mcp add context7 --scope project -- npx -y @upstash/context7-mcp
-// --scope project -> For project level scope, so we can see the MCP configuration in the project directory, prefer this
-// --scope global -> It will add globally to claude code, any project on your computer
-// --scope local -> default scope
+```
+* After executing the command it will create `mcp.json` file
+```md
+{
+  "mcpServers": {
+    "context7": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y", 
+        "@upstash/context7-mcp"
+      ],
+      "env": {}
+    }
+  }
+}
 ```
 
+#### II. Verify installation
+After installing the package, verify the mcp server is available
+```md
+claude mcp list
+```
+* Then inside claude type `/mcp`
+* It will display list of available MCP servers
 
+#### III. Using the MCP server
+* Use the prompt `set up authentication with Supabase. use context7`
+* Another prompt `can you check the latest tailwind docs to see if the theme variables are correctly configured in global css file. use context7 @src/app/global.css`
+
+#### IV. Adding to memory
+* In claude add this prompt
+`#Use context7 to check up-to-date docs when needed for implementing new libraries or frameworks, or adding features using them`
+* Then if we go to `CLAUDE.md` we will see this is added
+* So everytime the MCP server will be called to refer latest docs.
+
+#### IV. Tips
+* When we do `/mcp` and we see the MCP has failed
+* Press enter to get inside and try to reconnect
+* Sometimes after installing the mcp server if we do `/mcp` we won't see the server in the list
+* We will have to debug and fix the issue in that case.
