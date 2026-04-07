@@ -88,4 +88,4 @@ claude mcp list
 
 
 ## 4. Playwright MCP server
-* Install the mcp server `claude mcp add playwright npx @playwright/mcp@latest`
+* Install the mcp server `claude mcp add playwright --scope project -- npx @playwright/mcp@latest`
